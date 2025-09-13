@@ -1,0 +1,71 @@
+﻿@using MudBlazor
+@using MainUI.Clients
+@using MainUI.Models
+
+
+@inject IBankAPIClient _bankClient;
+
+<MudDialog>
+    <TitleContent>
+        Add Account
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form" Model="@accountRequest">
+            <MudTextField T="string"
+                          For="@(() => accountRequest.AccountName)"
+                          Label="Account Name"
+                          Required="true"
+                          Immediate="true"
+                          Variant="Variant.Text" />
+
+            <MudSelect T="int"
+                       Label="Account Type"
+                       @bind-Value="accountRequest.AccountType"
+                       Required="true"
+                       Variant="Variant.Text">
+                <MudSelectItem Value="1">Saving</MudSelectItem>
+                <MudSelectItem Value="2">Checking</MudSelectItem>
+                <MudSelectItem Value="3">Investment</MudSelectItem>
+                <MudSelectItem Value="4"> Busines</MudSelectItem>
+            </MudSelect>
+
+        </MudForm>
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton Color="Color.Primary" OnClick="Submit">Create</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = default!;
+    [Inject] private IBankAPIClient Api { get; set; } = default!;
+
+    private MudForm _form = default!;
+    private PostAccountRequest accountRequest = new()
+    {
+        UserId = 1 // если нужно выбрать — вытащи из auth/контекста
+    };
+
+    private async Task Submit()
+    {
+        await _form.Validate();
+        if (!_form.IsValid)
+            return;
+
+        try
+        {
+            // Создаём аккаунт
+            var created = await Api.PostAccount(accountRequest, default);
+            MudDialog.Close(DialogResult.Ok(created));
+        }
+        catch (Exception ex)
+        {
+            // Можно показать MudDialog/MudSnackbar при ошибке
+            MudDialog.Close(DialogResult.Cancel());
+        }
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

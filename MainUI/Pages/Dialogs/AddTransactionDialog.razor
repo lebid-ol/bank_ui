@@ -1,0 +1,36 @@
+﻿@using MainUI.Clients
+@using MainUI.Models
+@inject IBankAPIClient _bankClient;
+
+<MudDialog>
+    <TitleContent>
+        Add Transaction
+    </TitleContent>
+    <DialogContent>
+        Add new transaction
+        <MudTextField @bind-Value="transactionRequest.TransactionName" Label="Transaction Name" Variant="Variant.Text"></MudTextField>
+        <MudTextField @bind-Value="transactionRequest.Description" Label="Desctiption" Variant="Variant.Text"></MudTextField>
+        <MudTextField @bind-Value="transactionRequest.AmountTransaction" Label="Amount" Variant="Variant.Text" InputType="InputType.Number" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.AttachMoney" AdornmentColor="Color.Warning"></MudTextField>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton Color="Color.Primary" OnClick="Submit">OK</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; }
+
+    private PostTransactionRequest transactionRequest = new PostTransactionRequest();
+
+    private async Task Submit() {
+
+        transactionRequest.AccountId = 3;
+        await _bankClient.PostTransaction(transactionRequest, default);
+
+        MudDialog.Close(DialogResult.Ok(true));
+    } 
+
+    private void Cancel() => MudDialog.Cancel();
+}

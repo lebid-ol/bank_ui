@@ -1,0 +1,69 @@
+﻿@page "/accounts"
+@using MainUI.Models
+@using MudBlazor
+@using System.Text.Json
+@using MainUI.Clients
+@using MainUI.Pages.Dialogs
+
+
+@inject IBankAPIClient _bankClient;
+@inject IDialogService DialogService
+
+<PageTitle>Accounts</PageTitle>
+
+<h1>Accounts</h1>
+
+
+<MudButton OnClick="OpenDialogAsync" Variant="Variant.Filled" Color="Color.Primary">
+    Add Account
+</MudButton>
+
+
+@if (accounts == null)
+{
+    <p><em>Loading Accounts...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Account Name</th>
+                <th>Account Type</th>
+                <th>Balance</th>
+                <th>Balance Euro</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var account in accounts)
+            {
+                <tr>
+                    <td>@account.AccountName</td>
+                    <td>@account.AccountType</td>
+                    <td>@account.Balance</td>
+                    <td>@account.BalanceEuro</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Account>? accounts;
+    protected override async Task OnInitializedAsync()
+        => accounts = await _bankClient.GetAllAccounts(default);
+
+    private async Task OpenDialogAsync()
+    {
+        var options = new DialogOptions { CloseOnEscapeKey = true };
+        var dialogRef = await DialogService.ShowAsync<AddAccountDialog>("Add Account", options);
+        var result = await dialogRef.Result;
+
+        if (!result.Canceled)
+        {
+            // Перезагружаем список
+            accounts = await _bankClient.GetAllAccounts(default);
+            StateHasChanged();
+        }
+    }
+}
